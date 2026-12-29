@@ -1,1 +1,2 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {redact} from '../src/redact.js';test('redacts email and PAN',()=>assert.deepEqual(redact('a@example.com ABCDE1234F'),{text:'[EMAIL] [PAN]',count:2}));test('preserves ordinary text',()=>assert.deepEqual(redact('Hello world'),{text:'Hello world',count:0}));
+test('redacts valid IPv4 without changing version numbers',()=>assert.deepEqual(redact('127.0.0.1 999.1.2.3'),{text:'[IP] 999.1.2.3',count:1}));
