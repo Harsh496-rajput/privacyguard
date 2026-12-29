@@ -19,3 +19,15 @@ test('does not match fragments of longer groups or unrelated short numbers', () 
   const text = '198765 43210, 98765-432109, 12345 67890';
   assert.deepEqual(redact(text), {text, count: 0});
 });
+
+test('masks the complete address including apostrophes and plus tags', () => {
+  assert.deepEqual(redact("Contact <o'neil+alerts@example.org>."), {
+    text: 'Contact <[EMAIL]>.', count: 1
+  });
+});
+
+test('handles case variations of PAN-shaped entries without matching longer words', () => {
+  assert.deepEqual(redact('abcde1234f, AbCdE4321F, longerabcde1234f'), {
+    text: '[PAN], [PAN], longerabcde1234f', count: 2
+  });
+});
