@@ -9,3 +9,13 @@ test('redacts compact and grouped twelve-digit IDs', () => {
 test('keeps country-prefixed phones and short references distinct', () => {
   assert.deepEqual(redact('+91 9876543210, 12345678901'), {text: '[PHONE], 12345678901', count: 1});
 });
+
+test('redacts mobile numbers split into two five-digit groups', () => {
+  for (const phone of ['+91 98765 43210', '98765-43210', '+91-98765-43210']) {
+    assert.deepEqual(redact('Call ' + phone + '.'), {text: 'Call [PHONE].', count: 1});
+  }
+});
+test('does not match fragments of longer groups or unrelated short numbers', () => {
+  const text = '198765 43210, 98765-432109, 12345 67890';
+  assert.deepEqual(redact(text), {text, count: 0});
+});
